@@ -198,6 +198,8 @@ ENV PY3_YAML_VERSION="6.0.3-r2"
 ENV PY3_JINJA2_VERSION="3.1.6-r1"
 # renovate: datasource=apk depName=py3-requests
 ENV PY3_REQUESTS_VERSION="2.33.1-r0"
+# renovate: datasource=apk depName=py3-pip
+ENV PY3_PIP_VERSION="26.1.2-r1"
 
 # Install packages needed to run Atlantis.
 # We place this last as it will bust less docker layer caches when packages update
@@ -214,9 +216,10 @@ RUN apk add --no-cache \
     python3=${PYTHON3_VERSION} \
     py3-yaml=${PY3_YAML_VERSION} \
     py3-jinja2=${PY3_JINJA2_VERSION} \
-    py3-requests=${PY3_REQUESTS_VERSION} && \
+    py3-requests=${PY3_REQUESTS_VERSION} \
+    py3-pip=${PY3_PIP_VERSION} && \
     { [ -e /usr/bin/python ] || ln -s python3 /usr/bin/python; } && \
-    python --version && python3 --version && python -c "import jinja2, requests, yaml"
+    python --version && python3 --version && python -c "import jinja2, requests, yaml" && python3 -m pip --version
 
 # Strip file capabilities only under fcap_scan_dirs (common rootfs locations for
 # binaries and libs: /bin, /sbin, /usr, /opt, /lib, /lib64). This is a scoped
