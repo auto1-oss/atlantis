@@ -3,6 +3,12 @@
 ### Plan Summary
 
 {{ len .Results }} projects, {{ .NumPlansWithChanges }} with changes, {{ .NumPlansWithNoChanges }} with no changes, {{ .NumPlanFailures }} failed
+
+| # | Project | Workspace | Add | Change | Destroy |{{ if .ShowImport }} Import |{{ end }}{{ if .ShowForget }} Forget |{{ end }} Plan |
+{{ template "planSummaryTableDivider" . }}
+{{ range $i, $r := .Results -}}
+| {{ add $i 1 }} | {{ template "planSummaryProject" $r }} | `{{ $r.Workspace }}` | {{ template "planSummaryCounts" (dict "Row" $r "Root" $) }} | {{ if $r.JobURL }}[{{ end }}{{ if $r.Failed }}**failed**{{ else if $r.NoChanges }}no changes{{ else }}changes{{ end }}{{ if $r.JobURL }}]({{ $r.JobURL }}){{ end }} |
+{{ end -}}
 {{ if and (not .PlansDeleted) (ne .DisableApplyAll true) }}
 * :fast_forward: To **apply** all unapplied plans from this {{ .VcsRequestType }}, comment:
   ```shell
@@ -14,4 +20,15 @@
   ```
 {{ end -}}
 {{ end -}}
+{{ end -}}
+{{ define "planSummaryTableDivider" }}|---|---|---|---|---|---|{{ if .ShowImport }}---|{{ end }}{{ if .ShowForget }}---|{{ end }}---|{{ end -}}
+{{ define "planSummaryProject" }}{{ if .ProjectName }}`{{ .ProjectName }}` ({{ end }}`{{ .RepoRelDir }}`{{ if .ProjectName }}){{ end }}{{ end -}}
+{{ define "planSummaryCount" }}{{ if gt . 0 }}**{{ . }}**{{ else }}{{ . }}{{ end }}{{ end -}}
+{{ define "planSummaryCounts" -}}
+{{ $s := .Row.Stats -}}
+{{ if .Row.Failed -}}
+- | - | -{{ if .Root.ShowImport }} | -{{ end }}{{ if .Root.ShowForget }} | -{{ end }}
+{{- else -}}
+{{ template "planSummaryCount" $s.Add }} | {{ template "planSummaryCount" $s.Change }} | {{ template "planSummaryCount" $s.Destroy }}{{ if .Root.ShowImport }} | {{ template "planSummaryCount" $s.Import }}{{ end }}{{ if .Root.ShowForget }} | {{ template "planSummaryCount" $s.Forget }}{{ end }}
+{{- end -}}
 {{ end -}}

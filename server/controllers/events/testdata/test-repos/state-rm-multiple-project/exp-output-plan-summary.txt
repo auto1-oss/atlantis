@@ -1,0 +1,17 @@
+### Plan Summary
+
+2 projects, 0 with changes, 2 with no changes, 0 failed
+
+| # | Project | Workspace | Add | Change | Destroy | Plan |
+|---|---|---|---|---|---|---|
+| 1 | `dir1` | `default` | 0 | 0 | 0 | no changes |
+| 2 | `dir2` | `default` | 0 | 0 | 0 | no changes |
+
+* :fast_forward: To **apply** all unapplied plans from this Pull Request, comment:
+  ```shell
+  atlantis apply
+  ```
+* :put_litter_in_its_place: To **delete** all plans and locks from this Pull Request, comment:
+  ```shell
+  atlantis unlock
+  ```

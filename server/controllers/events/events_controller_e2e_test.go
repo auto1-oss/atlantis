@@ -247,6 +247,7 @@ func TestGitHubWorkflow(t *testing.T) {
 			},
 			ExpReplies: [][]string{
 				{"exp-output-autoplan.txt"},
+				{"exp-output-autoplan-summary.txt"},
 				{"exp-output-apply-staging.txt"},
 				{"exp-output-apply-default.txt"},
 				{"exp-output-merge.txt"},
@@ -281,6 +282,7 @@ func TestGitHubWorkflow(t *testing.T) {
 			},
 			ExpReplies: [][]string{
 				{"exp-output-autoplan.txt"},
+				{"exp-output-autoplan-summary.txt"},
 				{"exp-output-apply-all.txt"},
 				{"exp-output-merge.txt"},
 			},
@@ -299,6 +301,7 @@ func TestGitHubWorkflow(t *testing.T) {
 			},
 			ExpReplies: [][]string{
 				{"exp-output-autoplan.txt"},
+				{"exp-output-autoplan-summary.txt"},
 				{"exp-output-apply.txt"},
 				{"exp-output-merge.txt"},
 			},
@@ -364,6 +367,7 @@ func TestGitHubWorkflow(t *testing.T) {
 			},
 			ExpReplies: [][]string{
 				{"exp-output-autoplan.txt"},
+				{"exp-output-autoplan-summary.txt"},
 				{"exp-output-apply-staging.txt"},
 				{"exp-output-apply-production.txt"},
 				{"exp-output-merge.txt"},
@@ -380,6 +384,7 @@ func TestGitHubWorkflow(t *testing.T) {
 			},
 			ExpReplies: [][]string{
 				{"exp-output-autoplan.txt"},
+				{"exp-output-autoplan-summary.txt"},
 				{"exp-output-apply-staging.txt"},
 				{"exp-output-apply-default.txt"},
 				{"exp-output-merge.txt"},
@@ -416,6 +421,7 @@ func TestGitHubWorkflow(t *testing.T) {
 			},
 			ExpReplies: [][]string{
 				{"exp-output-autoplan.txt"},
+				{"exp-output-autoplan-summary.txt"},
 				{"exp-output-apply-dir1.txt"},
 				{"exp-output-apply-dir2.txt"},
 				{"exp-output-automerge.txt"},
@@ -434,6 +440,7 @@ func TestGitHubWorkflow(t *testing.T) {
 			},
 			ExpReplies: [][]string{
 				{"exp-output-autoplan.txt"},
+				{"exp-output-autoplan-summary.txt"},
 				{"exp-output-apply-staging-workspace.txt"},
 				{"exp-output-apply-default-workspace.txt"},
 				{"exp-output-merge.txt"},
@@ -450,6 +457,7 @@ func TestGitHubWorkflow(t *testing.T) {
 			},
 			ExpReplies: [][]string{
 				{"exp-output-autoplan-staging.txt", "exp-output-autoplan-production.txt"},
+				{"exp-output-autoplan-summary.txt", "exp-output-autoplan-summary-staging.txt", "exp-output-autoplan-summary-production.txt"},
 				{"exp-output-apply-all-staging.txt", "exp-output-apply-all-production.txt"},
 				{"exp-output-merge.txt"},
 			},
@@ -465,6 +473,7 @@ func TestGitHubWorkflow(t *testing.T) {
 			},
 			ExpReplies: [][]string{
 				{"exp-output-autoplan.txt"},
+				{"exp-output-autoplan-summary.txt"},
 				{"exp-output-apply-locked.txt"},
 				{"exp-output-merge.txt"},
 			},
@@ -483,6 +492,7 @@ func TestGitHubWorkflow(t *testing.T) {
 			ExpAllowResponseCommentBack: true,
 			ExpReplies: [][]string{
 				{"exp-output-autoplan.txt"},
+				{"exp-output-autoplan-summary.txt"},
 				// Disabling apply is implementing by omitting it from the apply list
 				// See: https://github.com/runatlantis/atlantis/pull/2877
 				{"exp-output-allow-command-unknown-apply.txt"},
@@ -554,9 +564,11 @@ func TestGitHubWorkflow(t *testing.T) {
 			},
 			ExpReplies: [][]string{
 				{"exp-output-autoplan.txt"},
+				{"exp-output-autoplan-summary.txt"},
 				{"exp-output-import-multiple-projects.txt"},
 				{"exp-output-import-dummy1.txt"},
 				{"exp-output-plan-again.txt"},
+				{"exp-output-plan-again-summary.txt"},
 				{"exp-output-merge.txt"},
 			},
 		},
@@ -617,11 +629,14 @@ func TestGitHubWorkflow(t *testing.T) {
 			},
 			ExpReplies: [][]string{
 				{"exp-output-autoplan.txt"},
+				{"exp-output-autoplan-summary.txt"},
 				{"exp-output-import-dummy1.txt"},
 				{"exp-output-import-dummy2.txt"},
 				{"exp-output-plan.txt"},
+				{"exp-output-plan-summary.txt"},
 				{"exp-output-state-rm-multiple-projects.txt"},
 				{"exp-output-plan-again.txt"},
+				{"exp-output-plan-again-summary.txt"},
 				{"exp-output-merged.txt"},
 			},
 		},
@@ -710,6 +725,13 @@ func TestGitHubWorkflow(t *testing.T) {
 
 			if c.ExpAutomerge {
 				expNumReplies++
+			}
+
+			// A plan on several projects also posts a separate plan summary comment.
+			for _, expReply := range c.ExpReplies {
+				if strings.Contains(expReply[0], "-summary") {
+					expNumReplies++
+				}
 			}
 
 			_, _, _, actReplies, _ := vcsClient.VerifyWasCalled(Times(expNumReplies)).CreateComment(
@@ -949,6 +971,7 @@ func TestGitHubWorkflowWithPolicyCheck(t *testing.T) {
 			},
 			ExpReplies: [][]string{
 				{"exp-output-autoplan.txt"},
+				{"exp-output-autoplan-summary.txt"},
 				{"exp-output-auto-policy-check.txt"},
 				{"exp-output-apply.txt"},
 				{"exp-output-merge.txt"},
@@ -968,6 +991,7 @@ func TestGitHubWorkflowWithPolicyCheck(t *testing.T) {
 			},
 			ExpReplies: [][]string{
 				{"exp-output-autoplan.txt"},
+				{"exp-output-autoplan-summary.txt"},
 				{"exp-output-auto-policy-check-quiet.txt"},
 				{"exp-output-apply.txt"},
 				{"exp-output-merge.txt"},
@@ -1316,6 +1340,12 @@ func TestGitHubWorkflowWithPolicyCheck(t *testing.T) {
 
 			if !c.ExpPolicyChecks {
 				expNumReplies--
+			}
+			// A plan on several projects also posts a separate plan summary comment.
+			for _, expReply := range c.ExpReplies {
+				if strings.Contains(expReply[0], "-summary") {
+					expNumReplies++
+				}
 			}
 			_, _, _, actReplies, _ := vcsClient.VerifyWasCalled(Times(expNumReplies)).CreateComment(
 				Any[logging.SimpleLogging](), Any[models.Repo](), Any[int](), Any[string](), Any[string]()).GetAllCapturedArguments()

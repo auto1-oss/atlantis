@@ -1,0 +1,6 @@
+### Plan Summary
+
+2 projects, 2 with changes, 0 with no changes, 0 failed
+
+| # | Project | Workspace | Add | Change | Destroy | Plan |
+|---|---|---|---|---|---|---|

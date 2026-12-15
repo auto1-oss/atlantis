@@ -1139,10 +1139,6 @@ $$$
 			`
 Ran Plan for 2 projects:
 
-1. dir: $path$ workspace: $workspace$
-1. project: $projectname$ dir: $path2$ workspace: $workspace$
----
-
 ### 1. dir: $path$ workspace: $workspace$
 $$$diff
 terraform-output
@@ -1175,18 +1171,6 @@ $$$
   $$$
 
 ---
-### Plan Summary
-
-2 projects, 2 with changes, 0 with no changes, 0 failed
-
-* :fast_forward: To **apply** all unapplied plans from this Pull Request, comment:
-  $$$shell
-  atlantis apply
-  $$$
-* :put_litter_in_its_place: To **delete** all plans and locks from this Pull Request, comment:
-  $$$shell
-  atlantis unlock
-  $$$
 `,
 		},
 		{
@@ -1411,11 +1395,6 @@ Ran Plan for dir: $path$ workspace: $workspace$
 			`
 Ran Plan for 3 projects:
 
-1. dir: $path$ workspace: $workspace$
-1. dir: $path2$ workspace: $workspace$
-1. project: $projectname$ dir: $path3$ workspace: $workspace$
----
-
 ### 1. dir: $path$ workspace: $workspace$
 $$$diff
 terraform-output
@@ -1443,18 +1422,6 @@ error
 $$$
 
 ---
-### Plan Summary
-
-3 projects, 1 with changes, 0 with no changes, 2 failed
-
-* :fast_forward: To **apply** all unapplied plans from this Pull Request, comment:
-  $$$shell
-  atlantis apply
-  $$$
-* :put_litter_in_its_place: To **delete** all plans and locks from this Pull Request, comment:
-  $$$shell
-  atlantis unlock
-  $$$
 `,
 		},
 		{
@@ -2502,10 +2469,6 @@ $$$
 			`
 Ran Plan for 2 projects:
 
-1. dir: $path$ workspace: $workspace$
-1. project: $projectname$ dir: $path2$ workspace: $workspace$
----
-
 ### 1. dir: $path$ workspace: $workspace$
 $$$diff
 terraform-output
@@ -2538,9 +2501,6 @@ $$$
   $$$
 
 ---
-### Plan Summary
-
-2 projects, 2 with changes, 0 with no changes, 0 failed
 `,
 		},
 	}
@@ -2702,10 +2662,6 @@ $$$
 			`
 Ran Plan for 2 projects:
 
-1. dir: $path$ workspace: $workspace$
-1. project: $projectname$ dir: $path2$ workspace: $workspace$
----
-
 ### 1. dir: $path$ workspace: $workspace$
 $$$diff
 terraform-output
@@ -2730,9 +2686,6 @@ $$$
   $$$
 
 ---
-### Plan Summary
-
-2 projects, 2 with changes, 0 with no changes, 0 failed
 `,
 		},
 	}
@@ -3434,10 +3387,6 @@ func TestRenderProjectResults_MultiProjectPlanWrapped(t *testing.T) {
 	exp := `
 Ran Plan for 2 projects:
 
-1. dir: $.$ workspace: $staging$
-1. dir: $.$ workspace: $production$
----
-
 ### 1. dir: $.$ workspace: $staging$
 <details><summary>Show Output</summary>
 
@@ -3478,18 +3427,6 @@ $$$
 Plan: 1 to add, 0 to change, 0 to destroy.
 
 ---
-### Plan Summary
-
-2 projects, 2 with changes, 0 with no changes, 0 failed
-
-* :fast_forward: To **apply** all unapplied plans from this Pull Request, comment:
-  $$$shell
-  atlantis apply
-  $$$
-* :put_litter_in_its_place: To **delete** all plans and locks from this Pull Request, comment:
-  $$$shell
-  atlantis unlock
-  $$$
 `
 	Equals(t, normalize(exp), normalize(rendered))
 }
@@ -3543,10 +3480,6 @@ Ran Plan for dir: $.$ workspace: $staging$
 			exp: `
 Ran Plan for 2 projects:
 
-1. dir: $.$ workspace: $staging$
-1. dir: $.$ workspace: $production$
----
-
 ### 1. dir: $.$ workspace: $staging$
 **Plan Failed**: failure
 
@@ -3555,9 +3488,6 @@ Ran Plan for 2 projects:
 **Plan Failed**: failure
 
 ---
-### Plan Summary
-
-2 projects, 0 with changes, 0 with no changes, 2 failed
 `,
 		},
 		"one failure, one success": {
@@ -3588,10 +3518,6 @@ Ran Plan for 2 projects:
 			exp: `
 Ran Plan for 2 projects:
 
-1. dir: $.$ workspace: $staging$
-1. dir: $.$ workspace: $production$
----
-
 ### 1. dir: $.$ workspace: $staging$
 **Plan Failed**: failure
 
@@ -3604,9 +3530,6 @@ $$$
 This plan was not saved because one or more projects failed and automerge requires all plans pass.
 
 ---
-### Plan Summary
-
-2 projects, 1 with changes, 0 with no changes, 1 failed
 `,
 		},
 	}
@@ -3879,10 +3802,6 @@ $$$
 			`
 Ran Plan for 2 projects:
 
-1. dir: $path$ workspace: $workspace$
-1. project: $projectname$ dir: $path2$ workspace: $workspace$
----
-
 ### 1. dir: $path$ workspace: $workspace$
 $$$diff
 terraform-output
@@ -3913,18 +3832,6 @@ $$$
   $$$
 
 ---
-### Plan Summary
-
-2 projects, 2 with changes, 0 with no changes, 0 failed
-
-* :fast_forward: To **apply** all unapplied plans from this Pull Request, comment:
-  $$$shell
-  atlantis apply
-  $$$
-* :put_litter_in_its_place: To **delete** all plans and locks from this Pull Request, comment:
-  $$$shell
-  atlantis unlock
-  $$$
 `,
 		},
 		{
@@ -4049,11 +3956,6 @@ Ran Plan for dir: $path$ workspace: $workspace$
 			`
 Ran Plan for 3 projects:
 
-1. dir: $path$ workspace: $workspace$
-1. dir: $path2$ workspace: $workspace$
-1. project: $projectname$ dir: $path3$ workspace: $workspace$
----
-
 ### 1. dir: $path$ workspace: $workspace$
 $$$diff
 terraform-output
@@ -4080,18 +3982,6 @@ error
 $$$
 
 ---
-### Plan Summary
-
-3 projects, 1 with changes, 0 with no changes, 2 failed
-
-* :fast_forward: To **apply** all unapplied plans from this Pull Request, comment:
-  $$$shell
-  atlantis apply
-  $$$
-* :put_litter_in_its_place: To **delete** all plans and locks from this Pull Request, comment:
-  $$$shell
-  atlantis unlock
-  $$$
 `,
 		},
 		{
@@ -4302,10 +4192,6 @@ func TestRenderProjectResultsWithGitLab(t *testing.T) {
 			`
 Ran Plan for 2 projects:
 
-1. dir: $path$ workspace: $workspace$
-1. project: $projectname$ dir: $path2$ workspace: $workspace$
----
-
 ### 1. dir: $path$ workspace: $workspace$
 $$$diff
 terraform-output
@@ -4336,18 +4222,6 @@ $$$
   $$$
 
 ---
-### Plan Summary
-
-2 projects, 2 with changes, 0 with no changes, 0 failed
-
-* :fast_forward: To **apply** all unapplied plans from this Merge Request, comment:
-  $$$shell
-  atlantis apply
-  $$$
-* :put_litter_in_its_place: To **delete** all plans and locks from this Merge Request, comment:
-  $$$shell
-  atlantis unlock
-  $$$
 `,
 		},
 	}
@@ -4975,11 +4849,6 @@ func TestRenderProjectResultsHideUnchangedPlans(t *testing.T) {
 			`
 Ran Plan for 3 projects:
 
-1. dir: $path$ workspace: $workspace$
-1. project: $projectname$ dir: $path2$ workspace: $workspace$
-1. project: $projectname2$ dir: $path3$ workspace: $workspace$
----
-
 ### 1. dir: $path$ workspace: $workspace$
 $$$diff
 terraform-output
@@ -5012,18 +4881,6 @@ $$$
   $$$
 
 ---
-### Plan Summary
-
-3 projects, 2 with changes, 1 with no changes, 0 failed
-
-* :fast_forward: To **apply** all unapplied plans from this Pull Request, comment:
-  $$$shell
-  atlantis apply
-  $$$
-* :put_litter_in_its_place: To **delete** all plans and locks from this Pull Request, comment:
-  $$$shell
-  atlantis unlock
-  $$$
 `,
 		},
 		{
@@ -5074,23 +4931,6 @@ $$$
 			`
 Ran Plan for 3 projects:
 
-1. dir: $path$ workspace: $workspace$
-1. project: $projectname$ dir: $path2$ workspace: $workspace$
-1. project: $projectname2$ dir: $path3$ workspace: $workspace$
----
-
-### Plan Summary
-
-3 projects, 0 with changes, 3 with no changes, 0 failed
-
-* :fast_forward: To **apply** all unapplied plans from this Pull Request, comment:
-  $$$shell
-  atlantis apply
-  $$$
-* :put_litter_in_its_place: To **delete** all plans and locks from this Pull Request, comment:
-  $$$shell
-  atlantis unlock
-  $$$
 `,
 		},
 	}
@@ -5138,8 +4978,9 @@ Ran Plan for 3 projects:
 						Equals(t, normalize(c.Expected), normalize(s))
 					} else {
 						log := fmt.Sprintf("[INFO] %s", logText)
-						Equals(t, normalize(c.Expected)+
-							fmt.Sprintf("\n<details><summary>Log</summary>\n<p>\n\n```\n%s\n```\n</p></details>", log), normalize(s))
+						logBlock := fmt.Sprintf("<details><summary>Log</summary>\n<p>\n\n```\n%s\n```\n</p></details>", log)
+						Assert(t, strings.HasSuffix(normalize(s), logBlock), "expected log block at the end of:\n%s", s)
+						Equals(t, normalize(c.Expected), normalize(strings.TrimSuffix(normalize(s), logBlock)))
 					}
 				})
 			}

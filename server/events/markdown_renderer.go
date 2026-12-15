@@ -199,32 +199,7 @@ func NewMarkdownRenderer(
 // Render formats the data into a markdown string.
 // nolint: interfacer
 func (m *MarkdownRenderer) Render(ctx *command.Context, res command.Result, cmd PullCommand) string {
-	commandNameStr := cmd.CommandName().String()
-	commandStr := m.translator.CommandTitle(commandNameStr)
-	var vcsRequestType string
-	if ctx.Pull.BaseRepo.VCSHost.Type == models.Gitlab {
-		vcsRequestType = m.translator.MergeRequestLabel()
-	} else {
-		vcsRequestType = m.translator.PullRequestLabel()
-	}
-
-	common := commonData{
-		Command:                   commandStr,
-		CommandName:               commandNameStr,
-		SubCommand:                cmd.SubCommandName(),
-		Verbose:                   cmd.IsVerbose(),
-		Log:                       ctx.Log.GetHistory(),
-		PlansDeleted:              res.PlansDeleted,
-		DisableApplyAll:           m.disableApplyAll || m.disableApply,
-		DisableApply:              m.disableApply,
-		DisableRepoLocking:        m.disableRepoLocking,
-		EnableDiffMarkdownFormat:  m.enableDiffMarkdownFormat,
-		ExecutableName:            m.executableName,
-		HideUnchangedPlanComments: m.hideUnchangedPlanComments,
-		QuietPolicyChecks:         m.quietPolicyChecks,
-		VcsRequestType:            vcsRequestType,
-	}
-
+	common := m.newCommonData(ctx, res, cmd)
 	templates := m.markdownTemplates
 
 	if res.Error != nil {
@@ -240,6 +215,34 @@ func (m *MarkdownRenderer) Render(ctx *command.Context, res command.Result, cmd 
 		rendered = fmt.Sprintf("> [!WARNING]\n> %s\n\n%s", res.Warning, rendered)
 	}
 	return rendered
+}
+
+func (m *MarkdownRenderer) newCommonData(ctx *command.Context, res command.Result, cmd PullCommand) commonData {
+	commandNameStr := cmd.CommandName().String()
+	commandStr := m.translator.CommandTitle(commandNameStr)
+	var vcsRequestType string
+	if ctx.Pull.BaseRepo.VCSHost.Type == models.Gitlab {
+		vcsRequestType = m.translator.MergeRequestLabel()
+	} else {
+		vcsRequestType = m.translator.PullRequestLabel()
+	}
+
+	return commonData{
+		Command:                   commandStr,
+		CommandName:               commandNameStr,
+		SubCommand:                cmd.SubCommandName(),
+		Verbose:                   cmd.IsVerbose(),
+		Log:                       ctx.Log.GetHistory(),
+		PlansDeleted:              res.PlansDeleted,
+		DisableApplyAll:           m.disableApplyAll || m.disableApply,
+		DisableApply:              m.disableApply,
+		DisableRepoLocking:        m.disableRepoLocking,
+		EnableDiffMarkdownFormat:  m.enableDiffMarkdownFormat,
+		ExecutableName:            m.executableName,
+		HideUnchangedPlanComments: m.hideUnchangedPlanComments,
+		QuietPolicyChecks:         m.quietPolicyChecks,
+		VcsRequestType:            vcsRequestType,
+	}
 }
 
 func (m *MarkdownRenderer) renderProjectResults(ctx *command.Context, results []command.ProjectResult, common commonData) string {
