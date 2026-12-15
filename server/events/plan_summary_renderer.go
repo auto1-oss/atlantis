@@ -66,3 +66,18 @@ func (m *MarkdownRenderer) RenderPlanSummary(ctx *command.Context, res command.R
 	}
 	return m.renderTemplateTrimSpace(m.markdownTemplates.Lookup("multiProjectPlanFooter"), data)
 }
+
+// hidesAllPlanOutput reports whether hiding unchanged plans leaves the plan
+// output comment without any project section. A verbose command still has its
+// log to show there.
+func (m *MarkdownRenderer) hidesAllPlanOutput(res command.Result, cmd PullCommand) bool {
+	if !m.hideUnchangedPlanComments || cmd.IsVerbose() {
+		return false
+	}
+	for _, result := range res.ProjectResults {
+		if result.PlanSuccess == nil || !result.PlanSuccess.NoChanges() {
+			return false
+		}
+	}
+	return true
+}
