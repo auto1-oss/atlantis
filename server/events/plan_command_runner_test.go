@@ -599,13 +599,22 @@ func TestPlanCommandRunner_ExecutionOrder(t *testing.T) {
 
 			planCommandRunner.Run(ctx, cmd)
 
+			projectsRan := 0
 			for i := range c.ProjectContexts {
 				projectCommandRunner.VerifyWasCalled(c.RunnerInvokeMatch[i]).Plan(planCtx(c.ProjectContexts[i]))
+				if c.RunnerInvokeMatch[i].Value != 0 {
+					projectsRan++
+				}
 			}
 
 			require.Equal(t, c.PlanFailed, ctx.CommandHasErrors)
 
-			vcsClient.VerifyWasCalledOnce().CreateComment(
+			// A plan that ran on several projects also posts a separate plan summary comment.
+			expComments := 1
+			if projectsRan > 1 {
+				expComments = 2
+			}
+			vcsClient.VerifyWasCalled(Times(expComments)).CreateComment(
 				Any[logging.SimpleLogging](), Any[models.Repo](), Eq(modelPull.Num), Any[string](), Eq("plan"),
 			)
 		})
@@ -831,7 +840,12 @@ func TestPlanCommandRunner_AtlantisApplyStatus(t *testing.T) {
 
 			planCommandRunner.Run(ctx, cmd)
 
-			vcsClient.VerifyWasCalledOnce().CreateComment(Any[logging.SimpleLogging](), Any[models.Repo](), AnyInt(), AnyString(), AnyString())
+			// A multi-project plan also posts a separate plan summary comment.
+			expComments := 1
+			if len(c.ProjectContexts) > 1 {
+				expComments = 2
+			}
+			vcsClient.VerifyWasCalled(Times(expComments)).CreateComment(Any[logging.SimpleLogging](), Any[models.Repo](), AnyInt(), AnyString(), AnyString())
 
 			ExpCommitStatus := models.SuccessCommitStatus
 			if c.ExpVCSApplyStatusSucc != c.ExpVCSApplyStatusTotal {

@@ -55,4 +55,12 @@ func (c *PullUpdater) updatePull(ctx *command.Context, cmd PullCommand, res comm
 	if err := c.VCSClient.CreateComment(ctx.Log, ctx.Pull.BaseRepo, ctx.Pull.Num, comment, cmd.CommandName().String()); err != nil {
 		ctx.Log.Err("unable to comment: %s", err)
 	}
+
+	// The plan summary goes in its own comment so it is always the last one,
+	// after plan output that may have been split over several comments.
+	if summary := c.MarkdownRenderer.RenderPlanSummary(ctx, res, cmd); summary != "" {
+		if err := c.VCSClient.CreateComment(ctx.Log, ctx.Pull.BaseRepo, ctx.Pull.Num, summary, cmd.CommandName().String()); err != nil {
+			ctx.Log.Err("unable to comment plan summary: %s", err)
+		}
+	}
 }

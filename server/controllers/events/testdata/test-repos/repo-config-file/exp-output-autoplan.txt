@@ -1,9 +1,5 @@
 Ran Plan for 2 projects:
 
-1. dir: `infrastructure/staging` workspace: `default`
-1. dir: `infrastructure/production` workspace: `default`
----
-
 ### 1. dir: `infrastructure/staging` workspace: `default`
 ```diff
 Terraform used the selected providers to generate the following execution
@@ -58,15 +54,3 @@ Plan: 1 to add, 0 to change, 0 to destroy.
   ```
 
 ---
-### Plan Summary
-
-2 projects, 2 with changes, 0 with no changes, 0 failed
-
-* :fast_forward: To **apply** all unapplied plans from this Pull Request, comment:
-  ```shell
-  atlantis apply
-  ```
-* :put_litter_in_its_place: To **delete** all plans and locks from this Pull Request, comment:
-  ```shell
-  atlantis unlock
-  ```

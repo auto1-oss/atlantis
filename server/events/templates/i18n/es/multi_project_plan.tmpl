@@ -1,5 +1,6 @@
 {{ define "multiProjectPlan" -}}
-{{ template "multiProjectHeader" . -}}
+Se ejecutó {{.Command}} para {{ len .Results }} proyectos:
+
 {{ $disableApplyAll := .DisableApplyAll -}}
 {{ $hideUnchangedPlans := .HideUnchangedPlanComments -}}
 {{ range $i, $result := .Results -}}
@@ -12,6 +13,5 @@
 
 ---
 {{ end -}}
-{{ template "multiProjectPlanFooter" . -}}
 {{ template "log" . -}}
 {{ end -}}

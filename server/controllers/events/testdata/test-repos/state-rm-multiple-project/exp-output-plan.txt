@@ -1,9 +1,5 @@
 Ran Plan for 2 projects:
 
-1. dir: `dir1` workspace: `default`
-1. dir: `dir2` workspace: `default`
----
-
 ### 1. dir: `dir1` workspace: `default`
 ```diff
 random_id.dummy: Refreshing state... [id=AA]
@@ -46,15 +42,3 @@ and found no differences, so no changes are needed.
   ```
 
 ---
-### Plan Summary
-
-2 projects, 0 with changes, 2 with no changes, 0 failed
-
-* :fast_forward: To **apply** all unapplied plans from this Pull Request, comment:
-  ```shell
-  atlantis apply
-  ```
-* :put_litter_in_its_place: To **delete** all plans and locks from this Pull Request, comment:
-  ```shell
-  atlantis unlock
-  ```
