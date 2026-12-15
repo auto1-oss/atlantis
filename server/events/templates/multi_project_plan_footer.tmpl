@@ -24,11 +24,12 @@
 {{ define "planSummaryTableDivider" }}|---|---|---|---|---|---|{{ if .ShowImport }}---|{{ end }}{{ if .ShowForget }}---|{{ end }}---|{{ end -}}
 {{ define "planSummaryProject" }}{{ if .ProjectName }}`{{ .ProjectName }}` ({{ end }}`{{ .RepoRelDir }}`{{ if .ProjectName }}){{ end }}{{ end -}}
 {{ define "planSummaryCount" }}{{ if gt . 0 }}**{{ . }}**{{ else }}{{ . }}{{ end }}{{ end -}}
+{{ define "planSummaryColoredCount" }}{{ if gt .Count 0 }}{{ .Icon }}{{ else }}:white_circle:{{ end }} {{ .Count }}{{ end -}}
 {{ define "planSummaryCounts" -}}
 {{ $s := .Row.Stats -}}
 {{ if .Row.Failed -}}
 - | - | -{{ if .Root.ShowImport }} | -{{ end }}{{ if .Root.ShowForget }} | -{{ end }}
 {{- else -}}
-{{ template "planSummaryCount" $s.Add }} | {{ template "planSummaryCount" $s.Change }} | {{ template "planSummaryCount" $s.Destroy }}{{ if .Root.ShowImport }} | {{ template "planSummaryCount" $s.Import }}{{ end }}{{ if .Root.ShowForget }} | {{ template "planSummaryCount" $s.Forget }}{{ end }}
+{{ template "planSummaryColoredCount" (dict "Count" $s.Add "Icon" ":green_circle:") }} | {{ template "planSummaryColoredCount" (dict "Count" $s.Change "Icon" ":yellow_circle:") }} | {{ template "planSummaryColoredCount" (dict "Count" $s.Destroy "Icon" ":red_circle:") }}{{ if .Root.ShowImport }} | {{ template "planSummaryCount" $s.Import }}{{ end }}{{ if .Root.ShowForget }} | {{ template "planSummaryCount" $s.Forget }}{{ end }}
 {{- end -}}
 {{ end -}}

@@ -68,9 +68,9 @@ func TestRenderPlanSummary(t *testing.T) {
 
 | # | Project | Workspace | Add | Change | Destroy | Plan |
 |---|---|---|---|---|---|---|
-| 1 | $terraform/aws-finance$ | $qa$ | 0 | **1** | 0 | [changes](https://atlantis.example.com/jobs/1) |
-| 2 | $terraform/aws-eagle$ | $qa$ | 0 | **2** | **5** | [changes](https://atlantis.example.com/jobs/2) |
-| 3 | $terraform/aws-bi$ | $qa$ | 0 | 0 | 0 | [no changes](https://atlantis.example.com/jobs/3) |
+| 1 | $terraform/aws-finance$ | $qa$ | :white_circle: 0 | :yellow_circle: 1 | :white_circle: 0 | [changes](https://atlantis.example.com/jobs/1) |
+| 2 | $terraform/aws-eagle$ | $qa$ | :white_circle: 0 | :yellow_circle: 2 | :red_circle: 5 | [changes](https://atlantis.example.com/jobs/2) |
+| 3 | $terraform/aws-bi$ | $qa$ | :white_circle: 0 | :white_circle: 0 | :white_circle: 0 | [no changes](https://atlantis.example.com/jobs/3) |
 | 4 | $terraform/aws-ds$ | $qa$ | - | - | - | [**failed**](https://atlantis.example.com/jobs/4) |
 
 * :fast_forward: To **apply** all unapplied plans from this Pull Request, comment:
@@ -99,8 +99,8 @@ func TestRenderPlanSummary(t *testing.T) {
 
 | # | Project | Workspace | Add | Change | Destroy | Import | Forget | Plan |
 |---|---|---|---|---|---|---|---|---|
-| 1 | $proj-a$ ($terraform/a$) | $qa$ | **1** | 0 | 0 | **2** | 0 | changes |
-| 2 | $terraform/b$ | $qa$ | 0 | 0 | 0 | 0 | **3** | changes |
+| 1 | $proj-a$ ($terraform/a$) | $qa$ | :green_circle: 1 | :white_circle: 0 | :white_circle: 0 | **2** | 0 | changes |
+| 2 | $terraform/b$ | $qa$ | :white_circle: 0 | :white_circle: 0 | :white_circle: 0 | 0 | **3** | changes |
 | 3 | $terraform/c$ | $qa$ | - | - | - | - | - | **failed** |
 
 * :fast_forward: To **apply** all unapplied plans from this Pull Request, comment:
@@ -134,8 +134,8 @@ func TestRenderPlanSummary_Hints(t *testing.T) {
 
 | # | Project | Workspace | Add | Change | Destroy | Plan |
 |---|---|---|---|---|---|---|
-| 1 | $a$ | $qa$ | 0 | **1** | 0 | changes |
-| 2 | $b$ | $qa$ | 0 | **1** | 0 | changes |`
+| 1 | $a$ | $qa$ | :white_circle: 0 | :yellow_circle: 1 | :white_circle: 0 | changes |
+| 2 | $b$ | $qa$ | :white_circle: 0 | :yellow_circle: 1 | :white_circle: 0 | changes |`
 
 	t.Run("plans deleted hides hints", func(t *testing.T) {
 		r := events.NewMarkdownRenderer(false, false, false, false, false, false, "", "atlantis", false, false)
@@ -179,8 +179,8 @@ func TestRenderPlanSummary_Spanish(t *testing.T) {
 
 | # | Proyecto | Espacio de trabajo | Añadir | Cambiar | Destruir | Plan |
 |---|---|---|---|---|---|---|
-| 1 | $a$ | $qa$ | 0 | **1** | 0 | [cambios](https://atlantis.example.com/jobs/1) |
-| 2 | $b$ | $qa$ | 0 | 0 | 0 | sin cambios |
+| 1 | $a$ | $qa$ | :white_circle: 0 | :yellow_circle: 1 | :white_circle: 0 | [cambios](https://atlantis.example.com/jobs/1) |
+| 2 | $b$ | $qa$ | :white_circle: 0 | :white_circle: 0 | :white_circle: 0 | sin cambios |
 | 3 | $c$ | $qa$ | - | - | - | **fallido** |`), normalize(s))
 }
 

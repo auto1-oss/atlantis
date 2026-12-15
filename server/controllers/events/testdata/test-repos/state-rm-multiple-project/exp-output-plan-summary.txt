@@ -4,8 +4,8 @@
 
 | # | Project | Workspace | Add | Change | Destroy | Plan |
 |---|---|---|---|---|---|---|
-| 1 | `dir1` | `default` | 0 | 0 | 0 | no changes |
-| 2 | `dir2` | `default` | 0 | 0 | 0 | no changes |
+| 1 | `dir1` | `default` | :white_circle: 0 | :white_circle: 0 | :white_circle: 0 | no changes |
+| 2 | `dir2` | `default` | :white_circle: 0 | :white_circle: 0 | :white_circle: 0 | no changes |
 
 * :fast_forward: To **apply** all unapplied plans from this Pull Request, comment:
   ```shell
