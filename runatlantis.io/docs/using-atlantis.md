@@ -60,6 +60,8 @@ working once the pull request is closed or the Atlantis server restarts.
 When a plan runs on more than one project, Atlantis posts a separate **Plan Summary** comment after the plan
 output. It holds a table with each project's resources to add, change and destroy (plus import and forget when
 present), whether its plan failed, a link to its job page, and the commands to apply or unlock all plans.
+Counts are marked :green_circle: for add, :yellow_circle: for change, :red_circle: for destroy and
+:white_circle: for zero.
 With `--hide-unchanged-plan-comments`, a plan where no project has changes posts only this summary.
 
 ### Examples

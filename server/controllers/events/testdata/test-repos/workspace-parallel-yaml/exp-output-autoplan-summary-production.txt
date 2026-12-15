@@ -1,1 +1,1 @@
- | `production` | `production` | **1** | 0 | 0 | changes |
+ | `production` | `production` | :green_circle: 1 | :white_circle: 0 | :white_circle: 0 | changes |

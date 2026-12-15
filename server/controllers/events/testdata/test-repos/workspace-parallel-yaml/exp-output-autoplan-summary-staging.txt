@@ -1,1 +1,1 @@
- | `staging` | `staging` | **1** | 0 | 0 | changes |
+ | `staging` | `staging` | :green_circle: 1 | :white_circle: 0 | :white_circle: 0 | changes |

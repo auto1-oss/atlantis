@@ -4,8 +4,8 @@
 
 | # | Project | Workspace | Add | Change | Destroy | Plan |
 |---|---|---|---|---|---|---|
-| 1 | `infrastructure/staging` | `default` | **1** | 0 | 0 | changes |
-| 2 | `infrastructure/production` | `default` | **1** | 0 | 0 | changes |
+| 1 | `infrastructure/staging` | `default` | :green_circle: 1 | :white_circle: 0 | :white_circle: 0 | changes |
+| 2 | `infrastructure/production` | `default` | :green_circle: 1 | :white_circle: 0 | :white_circle: 0 | changes |
 
 * :fast_forward: To **apply** all unapplied plans from this Pull Request, comment:
   ```shell
