@@ -865,6 +865,7 @@ func NewServer(userConfig UserConfig, config Config) (*Server, error) {
 	}
 
 	cancellationTracker := events.NewCancellationTracker()
+	events.SetParallelGlobalLimit(userConfig.ParallelGlobalLimit)
 
 	varFileAllowlistChecker, err := events.NewVarFileAllowlistChecker(userConfig.VarFileAllowlist)
 	if err != nil {

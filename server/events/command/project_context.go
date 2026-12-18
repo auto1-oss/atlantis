@@ -80,6 +80,9 @@ type ProjectContext struct {
 	// Interrupt, when set, is cancelled to stop this project's running
 	// processes. Its cause says why.
 	Interrupt context.Context
+	// QueueCtx, when set, is cancelled to stop this project waiting for a
+	// server-wide slot (--parallel-global-limit). Its cause says why.
+	QueueCtx context.Context
 	// HeadRepo is the repository that is getting merged into the BaseRepo.
 	// If the pull request branch is from the same repository then HeadRepo will
 	// be the same as BaseRepo.

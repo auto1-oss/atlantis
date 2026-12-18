@@ -123,6 +123,7 @@ var testFlags = map[string]any{
 	EnableExternalStoresFlag:         false,
 	PortFlag:                         8181,
 	ParallelPoolSize:                 100,
+	ParallelGlobalLimit:              40,
 	SharePlanDirFlag:                 "/plans",
 	ParallelPlanFlag:                 true,
 	ParallelApplyFlag:                true,

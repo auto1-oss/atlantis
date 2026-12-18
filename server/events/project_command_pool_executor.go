@@ -18,11 +18,52 @@ import (
 
 type prjCmdRunnerFunc func(ctx command.ProjectContext) command.ProjectCommandOutput
 
+// globalProjectSlots holds one token for each project command running in this
+// server, across all pull requests. nil means no server-wide limit.
+var globalProjectSlots chan struct{}
+
+// SetParallelGlobalLimit sets how many project commands may run at once in
+// this server. A limit of 0 or less removes the limit. Call it before
+// commands run.
+func SetParallelGlobalLimit(limit int) {
+	if limit <= 0 {
+		globalProjectSlots = nil
+		return
+	}
+	globalProjectSlots = make(chan struct{}, limit)
+}
+
+// runWithProjectSlot runs cmd once a server-wide slot is free. A project
+// whose QueueCtx is cancelled while it waits gets the cancellation cause as
+// its error and never runs.
+func runWithProjectSlot(runnerFunc prjCmdRunnerFunc, cmd command.ProjectContext) command.ProjectCommandOutput {
+	slots := globalProjectSlots
+	if slots == nil {
+		return runnerFunc(cmd)
+	}
+	queue := cmd.QueueCtx
+	if queue == nil {
+		queue = context.Background()
+	}
+	// select picks at random when both cases are ready, so a project that is
+	// already cancelled must not reach it.
+	if cause := runCause(queue); cause != nil {
+		return command.ProjectCommandOutput{Error: cause}
+	}
+	select {
+	case slots <- struct{}{}:
+		defer func() { <-slots }()
+		return runnerFunc(cmd)
+	case <-queue.Done():
+		return command.ProjectCommandOutput{Error: context.Cause(queue)}
+	}
+}
+
 func RunOneProjectCmd(
 	runnerFunc prjCmdRunnerFunc,
 	cmd command.ProjectContext,
 ) command.ProjectResult {
-	projectCommandOutput := runnerFunc(cmd)
+	projectCommandOutput := runWithProjectSlot(runnerFunc, cmd)
 
 	return command.ProjectResult{
 		ProjectCommandOutput: projectCommandOutput,
@@ -213,6 +254,7 @@ func runProjectCmdsWithCancellation(
 
 	projectCmds = slices.Clone(projectCmds)
 	for i := range projectCmds {
+		projectCmds[i].QueueCtx = runCtx
 		if projectCmds[i].CommandName == command.Plan {
 			projectCmds[i].Interrupt = runCtx
 		}

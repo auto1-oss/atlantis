@@ -97,6 +97,7 @@ type UserConfig struct {
 	Language                         string `mapstructure:"language"`
 	LanguageConfigFile               string `mapstructure:"language-config-file"`
 	ParallelPoolSize                 int    `mapstructure:"parallel-pool-size"`
+	ParallelGlobalLimit              int    `mapstructure:"parallel-global-limit"`
 	ParallelPlan                     bool   `mapstructure:"parallel-plan"`
 	ParallelApply                    bool   `mapstructure:"parallel-apply"`
 	PendingApplyStatus               bool   `mapstructure:"pending-apply-status"`
