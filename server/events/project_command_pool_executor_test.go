@@ -659,3 +659,189 @@ func TestRunProjectCmdsWithCancellation_UpdatesPullStatusBetweenGroups(t *testin
 	// Verify both projects ran
 	Assert(t, len(result.ProjectResults) == 2, "expected 2 project results, got %d", len(result.ProjectResults))
 }
+
+// setParallelGlobalLimitForTest sets the server-wide limit for one test. Call
+// it inside the synctest bubble that uses it.
+func setParallelGlobalLimitForTest(t *testing.T, limit int) {
+	SetParallelGlobalLimit(limit)
+	t.Cleanup(func() { SetParallelGlobalLimit(0) })
+}
+
+func TestParallelGlobalLimit_CapsProjectsAcrossCommands(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		const globalLimit = 3
+		setParallelGlobalLimitForTest(t, globalLimit)
+		var mu sync.Mutex
+		running, maxRunning := 0, 0
+		release := make(chan struct{})
+		runner := func(_ command.ProjectContext) command.ProjectCommandOutput {
+			mu.Lock()
+			running++
+			maxRunning = max(maxRunning, running)
+			mu.Unlock()
+			<-release
+			mu.Lock()
+			running--
+			mu.Unlock()
+			return command.ProjectCommandOutput{PlanSuccess: &models.PlanSuccess{}}
+		}
+		finished := make(chan command.Result, 2)
+		for _, pull := range []string{"a", "b"} {
+			cmds := []command.ProjectContext{
+				makeProjectContext(pull + "1"),
+				makeProjectContext(pull + "2"),
+				makeProjectContext(pull + "3"),
+			}
+			go func() {
+				finished <- runProjectCmdsParallel(cmds, runner, len(cmds), context.Background())
+			}()
+		}
+
+		synctest.Wait()
+		mu.Lock()
+		assert.Equal(t, globalLimit, running, "projects running while the limit is reached")
+		mu.Unlock()
+		close(release)
+		for range 2 {
+			result := <-finished
+			require.Len(t, result.ProjectResults, 3)
+			assert.False(t, result.HasErrors())
+		}
+		assert.Equal(t, globalLimit, maxRunning)
+	})
+}
+
+func TestParallelGlobalLimit_ZeroMeansNoLimit(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		setParallelGlobalLimitForTest(t, 0)
+		started := make(chan string, 4)
+		release := make(chan struct{})
+		runner := func(ctx command.ProjectContext) command.ProjectCommandOutput {
+			started <- ctx.ProjectName
+			<-release
+			return command.ProjectCommandOutput{}
+		}
+		cmds := []command.ProjectContext{
+			makeProjectContext("p1"),
+			makeProjectContext("p2"),
+			makeProjectContext("p3"),
+			makeProjectContext("p4"),
+		}
+		finished := make(chan command.Result, 1)
+		go func() {
+			finished <- runProjectCmdsParallel(cmds, runner, len(cmds), context.Background())
+		}()
+
+		synctest.Wait()
+		assert.Len(t, started, len(cmds))
+		close(release)
+		require.Len(t, (<-finished).ProjectResults, len(cmds))
+	})
+}
+
+func TestParallelGlobalLimit_CancelledWhileWaitingForSlot(t *testing.T) {
+	for _, cmdName := range []command.Name{command.Plan, command.Apply} {
+		t.Run(cmdName.String(), func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				setParallelGlobalLimitForTest(t, 1)
+				// Another pull request holds the only slot.
+				release := make(chan struct{})
+				holder := func(_ command.ProjectContext) command.ProjectCommandOutput {
+					<-release
+					return command.ProjectCommandOutput{}
+				}
+				holderDone := make(chan command.ProjectResult, 1)
+				go func() { holderDone <- RunOneProjectCmd(holder, makeProjectContext("other")) }()
+				synctest.Wait()
+
+				tracker := NewCancellationTracker()
+				pull := models.PullRequest{Num: 1}
+				runCtx, endRun, _ := tracker.Start(pull, cmdName)
+				defer endRun()
+				var called []string
+				runner := func(ctx command.ProjectContext) command.ProjectCommandOutput {
+					called = append(called, ctx.ProjectName)
+					return command.ProjectCommandOutput{}
+				}
+				cmds := []command.ProjectContext{makeProjectContext("p1")}
+				cmds[0].CommandName = cmdName
+				finished := make(chan command.Result, 1)
+				go func() {
+					finished <- runProjectCmdsWithCancellation(makeCtx(t, pull), runCtx, cmds, 1, false, runner)
+				}()
+				synctest.Wait()
+
+				tracker.Cancel(pull, ErrCancelledByCommand)
+				result := <-finished
+
+				require.Len(t, result.ProjectResults, 1)
+				assert.ErrorIs(t, result.ProjectResults[0].Error, ErrCancelledByCommand)
+				assert.Equal(t, "p1", result.ProjectResults[0].ProjectName)
+				assert.Empty(t, called, "a project cancelled while waiting must not run")
+
+				close(release)
+				<-holderDone
+				// The cancelled project took no slot: the next project runs at once.
+				res := RunOneProjectCmd(successRunner, makeProjectContext("next"))
+				assert.NoError(t, res.Error)
+			})
+		})
+	}
+}
+
+func TestParallelGlobalLimit_SupersededPlanFreesSlotsForNewCommit(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		setParallelGlobalLimitForTest(t, 1)
+		tracker := NewCancellationTracker()
+		oldPull := models.PullRequest{Num: 1, HeadCommit: "aaaaaaa"}
+		newPull := models.PullRequest{Num: 1, HeadCommit: "bbbbbbb"}
+		var mu sync.Mutex
+		var ran []string
+		record := func(name string) {
+			mu.Lock()
+			ran = append(ran, name)
+			mu.Unlock()
+		}
+		// Like terraform, an old plan runs until it is interrupted.
+		oldRunner := func(ctx command.ProjectContext) command.ProjectCommandOutput {
+			record(ctx.ProjectName)
+			<-ctx.Interrupt.Done()
+			return command.ProjectCommandOutput{Error: context.Cause(ctx.Interrupt)}
+		}
+		newRunner := func(ctx command.ProjectContext) command.ProjectCommandOutput {
+			record(ctx.ProjectName)
+			return command.ProjectCommandOutput{PlanSuccess: &models.PlanSuccess{}}
+		}
+		cmds := func(prefix string) []command.ProjectContext {
+			return []command.ProjectContext{
+				makeProjectContext(prefix + "1"),
+				makeProjectContext(prefix + "2"),
+				makeProjectContext(prefix + "3"),
+			}
+		}
+
+		oldCtx, endOld, _ := tracker.Start(oldPull, command.Plan)
+		oldFinished := make(chan command.Result, 1)
+		go func() {
+			defer endOld()
+			oldFinished <- runProjectCmdsWithCancellation(makeCtx(t, oldPull), oldCtx, cmds("old"), 3, true, oldRunner)
+		}()
+		synctest.Wait()
+
+		newCtx, endNew := startCancellableRun(logging.NewNoopLogger(t), tracker, newPull, command.Plan)
+		defer endNew()
+		oldResult := <-oldFinished
+		newResult := runProjectCmdsWithCancellation(makeCtx(t, newPull), newCtx, cmds("new"), 3, true, newRunner)
+
+		require.Len(t, oldResult.ProjectResults, 3)
+		for _, r := range oldResult.ProjectResults {
+			require.Error(t, r.Error, r.ProjectName)
+			assert.Contains(t, r.Error.Error(), "cancelled because commit bbbbbbb was pushed")
+		}
+		require.Len(t, newResult.ProjectResults, 3)
+		assert.False(t, newResult.HasErrors())
+		mu.Lock()
+		defer mu.Unlock()
+		assert.Len(t, ran, 4, "one old plan ran until interrupted, the two queued ones never started")
+	})
+}

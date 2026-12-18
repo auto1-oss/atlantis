@@ -4,6 +4,7 @@
 package events
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -218,7 +219,7 @@ func (p *PlanCommandRunner) runAutoplan(ctx *command.Context) {
 		// we need to better structure how this command works.
 		ctx.PullStatus = &pullStatus
 
-		p.policyCheckCommandRunner.Run(ctx, policyCheckCmds)
+		p.policyCheckCommandRunner.Run(ctx, queuedUnder(runCtx, policyCheckCmds))
 	}
 }
 
@@ -372,7 +373,7 @@ func (p *PlanCommandRunner) run(ctx *command.Context, cmd *CommentCommand) {
 	if len(result.ProjectResults) > 0 &&
 		(!result.HasErrors() && !result.PlansDeleted) {
 		ctx.Log.Info("Running policy check for '%s'", cmd.CommandName())
-		p.policyCheckCommandRunner.Run(ctx, policyCheckCmds)
+		p.policyCheckCommandRunner.Run(ctx, queuedUnder(runCtx, policyCheckCmds))
 	} else if len(projectCmds) == 0 && !cmd.IsForSpecificProject() {
 		// If there were no projects modified, we set successful commit statuses
 		// with 0/0 projects planned/policy_checked/applied successfully because some users require
@@ -611,6 +612,16 @@ func (p *PlanCommandRunner) partitionProjectCmds(
 		}
 	}
 	return
+}
+
+// queuedUnder sets runCtx as the QueueCtx of cmds. Policy checks run inside
+// the plan run and under its pull lock, so they must stop waiting for a
+// server-wide slot when that run is cancelled.
+func queuedUnder(runCtx context.Context, cmds []command.ProjectContext) []command.ProjectContext {
+	for i := range cmds {
+		cmds[i].QueueCtx = runCtx
+	}
+	return cmds
 }
 
 func (p *PlanCommandRunner) isParallelEnabled(projectCmds []command.ProjectContext) bool {

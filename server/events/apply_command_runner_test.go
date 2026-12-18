@@ -489,7 +489,7 @@ func TestApplyCommandRunner_RefreshesPullStatusAfterApplyLock(t *testing.T) {
 		Equals(t, 1, len(ctx.PullStatus.Projects))
 		return ReturnValues{[]command.ProjectContext{projectCtx}, nil}
 	})
-	When(projectCommandRunner.Apply(projectCtx)).ThenReturn(command.ProjectCommandOutput{ApplySuccess: "applied"})
+	When(projectCommandRunner.Apply(matchCtx(projectCtx))).ThenReturn(command.ProjectCommandOutput{ApplySuccess: "applied"})
 
 	applyCommandRunner.Run(ctx, cmd)
 
@@ -796,7 +796,7 @@ func TestApplyCommandRunner_TargetedBaseRetargetPreservesCurrentPullStatus(t *te
 		Pull:        ctx.Pull,
 	}
 	When(projectCommandBuilder.BuildApplyCommands(ctx, cmd)).ThenReturn([]command.ProjectContext{projectCtx}, nil)
-	When(projectCommandRunner.Apply(projectCtx)).ThenReturn(command.ProjectCommandOutput{Error: errors.New("apply requirement failed")})
+	When(projectCommandRunner.Apply(matchCtx(projectCtx))).ThenReturn(command.ProjectCommandOutput{Error: errors.New("apply requirement failed")})
 
 	applyCommandRunner.Run(ctx, cmd)
 
@@ -952,7 +952,7 @@ func TestApplyCommandRunner_AutomergeSucceedsWhenReturnedPullStatusMatchesLiveHe
 		Pull:              pull,
 	}
 	When(projectCommandBuilder.BuildApplyCommands(ctx, cmd)).ThenReturn([]command.ProjectContext{projectCtx}, nil)
-	When(projectCommandRunner.Apply(projectCtx)).ThenReturn(command.ProjectCommandOutput{ApplySuccess: "applied"})
+	When(projectCommandRunner.Apply(matchCtx(projectCtx))).ThenReturn(command.ProjectCommandOutput{ApplySuccess: "applied"})
 
 	applyCommandRunner.Run(ctx, cmd)
 
@@ -989,7 +989,7 @@ func TestApplyCommandRunner_RefetchesLiveIdentityBeforeAutomerge(t *testing.T) {
 		Pull:              livePull,
 	}
 	When(projectCommandBuilder.BuildApplyCommands(ctx, cmd)).ThenReturn([]command.ProjectContext{projectCtx}, nil)
-	When(projectCommandRunner.Apply(projectCtx)).ThenReturn(command.ProjectCommandOutput{ApplySuccess: "applied"})
+	When(projectCommandRunner.Apply(matchCtx(projectCtx))).ThenReturn(command.ProjectCommandOutput{ApplySuccess: "applied"})
 
 	applyCommandRunner.Run(ctx, cmd)
 
@@ -1027,7 +1027,7 @@ func TestApplyCommandRunner_AutomergeStillSucceedsWhenLiveIdentityUnchangedAfter
 		Pull:              livePull,
 	}
 	When(projectCommandBuilder.BuildApplyCommands(ctx, cmd)).ThenReturn([]command.ProjectContext{projectCtx}, nil)
-	When(projectCommandRunner.Apply(projectCtx)).ThenReturn(command.ProjectCommandOutput{ApplySuccess: "applied"})
+	When(projectCommandRunner.Apply(matchCtx(projectCtx))).ThenReturn(command.ProjectCommandOutput{ApplySuccess: "applied"})
 
 	applyCommandRunner.Run(ctx, cmd)
 
@@ -1062,7 +1062,7 @@ func TestApplyCommandRunner_UnchangedIdentityApplyPublishesSuccessCommitStatus(t
 		Pull:              livePull,
 	}
 	When(projectCommandBuilder.BuildApplyCommands(ctx, cmd)).ThenReturn([]command.ProjectContext{projectCtx}, nil)
-	When(projectCommandRunner.Apply(projectCtx)).ThenReturn(command.ProjectCommandOutput{ApplySuccess: "applied"})
+	When(projectCommandRunner.Apply(matchCtx(projectCtx))).ThenReturn(command.ProjectCommandOutput{ApplySuccess: "applied"})
 
 	applyCommandRunner.Run(ctx, cmd)
 
@@ -1192,7 +1192,7 @@ func assertApplyCommandRunnerDoesNotAutomergeAfterPreservedStaleApplyWithBase(t 
 		Pull:              ctx.Pull,
 	}
 	When(projectCommandBuilder.BuildApplyCommands(ctx, cmd)).ThenReturn([]command.ProjectContext{projectCtx}, nil)
-	When(projectCommandRunner.Apply(projectCtx)).ThenReturn(applyOutput)
+	When(projectCommandRunner.Apply(matchCtx(projectCtx))).ThenReturn(applyOutput)
 
 	applyCommandRunner.Run(ctx, cmd)
 
@@ -1234,7 +1234,7 @@ func runApplyCommandRunnerWithBaseChangeDuringApply(t *testing.T) (db.Database, 
 		Pull:              initialPull,
 	}
 	When(projectCommandBuilder.BuildApplyCommands(ctx, cmd)).ThenReturn([]command.ProjectContext{projectCtx}, nil)
-	When(projectCommandRunner.Apply(projectCtx)).ThenReturn(command.ProjectCommandOutput{ApplySuccess: "applied"})
+	When(projectCommandRunner.Apply(matchCtx(projectCtx))).ThenReturn(command.ProjectCommandOutput{ApplySuccess: "applied"})
 
 	applyCommandRunner.Run(ctx, cmd)
 
@@ -1331,7 +1331,7 @@ func TestApplyCommandRunner_GenericApplyHoldsApplyLockDuringExecution(t *testing
 	}
 	projectCtx := command.ProjectContext{CommandName: command.Apply, RepoRelDir: "dirA", Workspace: events.DefaultWorkspace, ProjectName: "projA"}
 	When(projectCommandBuilder.BuildApplyCommands(ctx, cmd)).ThenReturn([]command.ProjectContext{projectCtx}, nil)
-	When(projectCommandRunner.Apply(projectCtx)).Then(func([]Param) ReturnValues {
+	When(projectCommandRunner.Apply(matchCtx(projectCtx))).Then(func([]Param) ReturnValues {
 		Assert(t, locker.HasCommandLock(testdata.GithubRepo.FullName, testdata.Pull.Num, command.Apply), "expected apply lock during project execution")
 		return ReturnValues{command.ProjectCommandOutput{ApplySuccess: "applied"}}
 	})
@@ -1379,7 +1379,7 @@ func TestApplyCommandRunner_TargetedApplyHoldsApplyLockDuringExecution(t *testin
 	}
 	projectCtx := command.ProjectContext{CommandName: command.Apply, RepoRelDir: "dirA", Workspace: events.DefaultWorkspace, ProjectName: "projA"}
 	When(projectCommandBuilder.BuildApplyCommands(ctx, cmd)).ThenReturn([]command.ProjectContext{projectCtx}, nil)
-	When(projectCommandRunner.Apply(projectCtx)).Then(func([]Param) ReturnValues {
+	When(projectCommandRunner.Apply(matchCtx(projectCtx))).Then(func([]Param) ReturnValues {
 		Assert(t, locker.HasCommandLock(testdata.GithubRepo.FullName, testdata.Pull.Num, command.Apply), "expected targeted apply lock during project execution")
 		return ReturnValues{command.ProjectCommandOutput{ApplySuccess: "applied"}}
 	})
@@ -1413,7 +1413,7 @@ func TestBuildApplyCommands_UsesFreshPullStatusAfterPlanFinishes(t *testing.T) {
 		Equals(t, "new123", ctx.PullStatus.Pull.HeadCommit)
 		return ReturnValues{[]command.ProjectContext{projectCtx}, nil}
 	})
-	When(projectCommandRunner.Apply(projectCtx)).ThenReturn(command.ProjectCommandOutput{ApplySuccess: "applied"})
+	When(projectCommandRunner.Apply(matchCtx(projectCtx))).ThenReturn(command.ProjectCommandOutput{ApplySuccess: "applied"})
 
 	applyCommandRunner.Run(ctx, cmd)
 
@@ -1735,13 +1735,13 @@ func TestApplyCommandRunner_ExecutionOrder(t *testing.T) {
 
 			When(projectCommandBuilder.BuildApplyCommands(ctx, cmd)).ThenReturn(c.ProjectContexts, nil)
 			for i := range c.ProjectContexts {
-				When(projectCommandRunner.Apply(c.ProjectContexts[i])).ThenReturn(c.ProjectCommandOutputs[i])
+				When(projectCommandRunner.Apply(matchCtx(c.ProjectContexts[i]))).ThenReturn(c.ProjectCommandOutputs[i])
 			}
 
 			applyCommandRunner.Run(ctx, cmd)
 
 			for i := range c.ProjectContexts {
-				projectCommandRunner.VerifyWasCalled(c.RunnerInvokeMatch[i]).Apply(c.ProjectContexts[i])
+				projectCommandRunner.VerifyWasCalled(c.RunnerInvokeMatch[i]).Apply(matchCtx(c.ProjectContexts[i]))
 			}
 
 			require.Equal(t, c.ApplyFailed, ctx.CommandHasErrors)

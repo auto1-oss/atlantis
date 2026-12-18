@@ -1292,6 +1292,20 @@ ATLANTIS_PARALLEL_APPLY=true
 
 Whether to run apply operations in parallel. Defaults to `false`. Explicit declaration in [repo config](repo-level-atlantis-yaml.md#run-plans-and-applies-in-parallel) takes precedence.
 
+### `--parallel-global-limit`
+
+```bash
+atlantis server --parallel-global-limit=40
+# or
+ATLANTIS_PARALLEL_GLOBAL_LIMIT=40
+```
+
+Max number of projects that run a command at once across all pull requests and API requests. Defaults to `0`, no limit.
+
+`--parallel-pool-size` limits each command, so without this limit several pull requests together can start many more Terraform processes than one host can hold. With it, a project over the limit waits until another project finishes. Set it lower than the host can hold and higher than `--parallel-pool-size`, so a pull request with many projects cannot take every slot.
+
+A plan, the policy check that follows it, or an apply that is waiting for a slot is cancelled without running when its run is cancelled: by a new commit (plans and their policy checks), by `atlantis unlock`, by `atlantis cancel` or when the pull request is closed.
+
 ### `--parallel-plan`
 
 ```bash

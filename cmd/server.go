@@ -123,6 +123,7 @@ const (
 	MarkdownTemplateOverridesDirFlag = "markdown-template-overrides-dir"
 	MaxCommentsPerCommand            = "max-comments-per-command"
 	ParallelPoolSize                 = "parallel-pool-size"
+	ParallelGlobalLimit              = "parallel-global-limit"
 	SharePlanDirFlag                 = "share-plan-dir"
 	PendingApplyStatusFlag           = "pending-apply-status"
 	StatsNamespace                   = "stats-namespace"
@@ -765,6 +766,9 @@ var intFlags = map[string]intFlag{
 	ParallelPoolSize: {
 		description:  "Max size of the wait group that runs parallel plans and applies (if enabled).",
 		defaultValue: DefaultParallelPoolSize,
+	},
+	ParallelGlobalLimit: {
+		description: "Max number of projects that run a command at once across all pull requests. Projects over the limit wait for a free slot. 0 means no limit.",
 	},
 	PortFlag: {
 		description:  "Port to bind to.",

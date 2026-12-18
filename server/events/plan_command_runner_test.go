@@ -26,8 +26,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// projectContextMatcher matches a ProjectContext regardless of its Interrupt,
-// which is set on every plan before it runs.
+// projectContextMatcher matches a ProjectContext regardless of its Interrupt
+// and QueueCtx, which are set on projects before they run.
 type projectContextMatcher struct {
 	expected command.ProjectContext
 }
@@ -37,8 +37,8 @@ func (m projectContextMatcher) Matches(param Param) bool {
 	if !ok {
 		return false
 	}
-	actual.Interrupt = nil
-	m.expected.Interrupt = nil
+	actual.Interrupt, actual.QueueCtx = nil, nil
+	m.expected.Interrupt, m.expected.QueueCtx = nil, nil
 	return reflect.DeepEqual(m.expected, actual)
 }
 
@@ -46,7 +46,7 @@ func (m projectContextMatcher) String() string {
 	return fmt.Sprintf("ProjectContext(%#v)", m.expected)
 }
 
-func planCtx(expected command.ProjectContext) command.ProjectContext {
+func matchCtx(expected command.ProjectContext) command.ProjectContext {
 	return ArgThat[command.ProjectContext](projectContextMatcher{expected: expected})
 }
 
@@ -594,14 +594,14 @@ func TestPlanCommandRunner_ExecutionOrder(t *testing.T) {
 			// 	return ReturnValues{[]command.ProjectContext{{CommandName: command.Plan}}, nil}
 			// })
 			for i := range c.ProjectContexts {
-				When(projectCommandRunner.Plan(planCtx(c.ProjectContexts[i]))).ThenReturn(c.ProjectCommandOutputs[i])
+				When(projectCommandRunner.Plan(matchCtx(c.ProjectContexts[i]))).ThenReturn(c.ProjectCommandOutputs[i])
 			}
 
 			planCommandRunner.Run(ctx, cmd)
 
 			projectsRan := 0
 			for i := range c.ProjectContexts {
-				projectCommandRunner.VerifyWasCalled(c.RunnerInvokeMatch[i]).Plan(planCtx(c.ProjectContexts[i]))
+				projectCommandRunner.VerifyWasCalled(c.RunnerInvokeMatch[i]).Plan(matchCtx(c.ProjectContexts[i]))
 				if c.RunnerInvokeMatch[i].Value != 0 {
 					projectsRan++
 				}
@@ -835,7 +835,7 @@ func TestPlanCommandRunner_AtlantisApplyStatus(t *testing.T) {
 			When(projectCommandBuilder.BuildPlanCommands(ctx, cmd)).ThenReturn(c.ProjectContexts, nil)
 
 			for i := range c.ProjectContexts {
-				When(projectCommandRunner.Plan(planCtx(c.ProjectContexts[i]))).ThenReturn(c.ProjectCommandOutput[i])
+				When(projectCommandRunner.Plan(matchCtx(c.ProjectContexts[i]))).ThenReturn(c.ProjectCommandOutput[i])
 			}
 
 			planCommandRunner.Run(ctx, cmd)
@@ -1163,7 +1163,7 @@ func TestPlanCommandRunner_PendingApplyStatus(t *testing.T) {
 			}
 
 			When(projectCommandBuilder.BuildPlanCommands(ctx, cmd)).ThenReturn(projectContexts, nil)
-			When(projectCommandRunner.Plan(planCtx(projectContexts[0]))).ThenReturn(c.ProjectResults[0])
+			When(projectCommandRunner.Plan(matchCtx(projectContexts[0]))).ThenReturn(c.ProjectResults[0])
 
 			planCommandRunner.Run(ctx, cmd)
 
@@ -1275,4 +1275,34 @@ func TestPlanCommandRunner_PersistenceBeforePublication(t *testing.T) {
 			})
 		}
 	}
+}
+
+func TestPlanCommandRunner_CancelledRunSkipsPolicyChecksWaitingForSlot(t *testing.T) {
+	setup(t)
+	events.SetParallelGlobalLimit(1)
+	t.Cleanup(func() { events.SetParallelGlobalLimit(0) })
+
+	modelPull := models.PullRequest{BaseRepo: testdata.GithubRepo, State: models.OpenPullState, Num: testdata.Pull.Num}
+	cmd := &events.CommentCommand{Name: command.Plan}
+	ctx := &command.Context{
+		User:     testdata.User,
+		Log:      logging.NewNoopLogger(t),
+		Scope:    metricstest.NewLoggingScope(t, logging.NewNoopLogger(t), "atlantis"),
+		Pull:     modelPull,
+		HeadRepo: testdata.GithubRepo,
+		Trigger:  command.CommentTrigger,
+	}
+	planCtx := command.ProjectContext{CommandName: command.Plan, ProjectName: "p1"}
+	policyCtx := command.ProjectContext{CommandName: command.PolicyCheck, ProjectName: "p1"}
+	When(projectCommandBuilder.BuildPlanCommands(ctx, cmd)).ThenReturn([]command.ProjectContext{planCtx, policyCtx}, nil)
+	// The run is cancelled while its plan runs, which still succeeds.
+	When(projectCommandRunner.Plan(matchCtx(planCtx))).Then(func([]Param) ReturnValues {
+		cancellationTracker.Cancel(modelPull, events.ErrCancelledByCommand)
+		return ReturnValues{command.ProjectCommandOutput{PlanSuccess: &models.PlanSuccess{}}}
+	})
+
+	planCommandRunner.Run(ctx, cmd)
+
+	projectCommandRunner.VerifyWasCalledOnce().Plan(matchCtx(planCtx))
+	projectCommandRunner.VerifyWasCalled(Never()).PolicyCheck(Any[command.ProjectContext]())
 }
